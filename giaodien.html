@@ -1,0 +1,1398 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>KTX Manager | Van Lang University</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script src="https://unpkg.com/lucide@latest"></script>
+
+  <!-- Favicon Văn Lang -->
+  <link rel="icon" href="https://upload.wikimedia.org/wikipedia/commons/9/9c/Logo_Dai_hoc_Van_Lang.png" type="image/png"/>
+
+  <style>
+    :root {
+      --red-burgundy: #800020;
+      --navy-blue: #001F3F;
+    }
+    .bg-burgundy { background-color: var(--red-burgundy); }
+    .bg-navy { background-color: var(--navy-blue); }
+    .text-burgundy { color: var(--red-burgundy); }
+    .text-navy { color: var(--navy-blue); }
+    .hover\:bg-burgundy:hover { background-color: #9a0028; }
+    .hover\:bg-navy:hover { background-color: #002a5c; }
+    .btn-main { background-color: var(--red-burgundy); color: #fff; }
+    .btn-main:hover { background-color: #9a0028; }
+    .btn-navy { background-color: var(--navy-blue); color: #fff; }
+    .btn-navy:hover { background-color: #002a5c; }
+    .popover {
+      position: absolute; top: 56px; right: 16px; z-index: 50;
+      width: 320px; border-radius: 0.75rem; border: 1px solid #e5e7eb;
+      background: #fff; box-shadow: 0 10px 25px rgba(0,0,0,.12); display:none;
+    }
+  </style>
+</head>
+<body class="bg-gray-100 h-screen flex">
+
+  <!-- SIDEBAR -->
+  <aside id="sidebar" class="w-64 bg-navy text-white flex flex-col justify-between transition-all duration-300">
+    <div>
+      <!-- Logo Văn Lang -->
+      <div class="flex items-center gap-3 px-6 py-5 border-b border-white/20">
+        <img src="logoVL.png" alt="Van Lang Logo" class="w-100 h-100">
+      </div>
+
+      <nav class="p-6 space-y-2">
+        <button data-target="home" class="menu-btn w-full flex items-center space-x-3 px-4 py-3 rounded-lg bg-white text-burgundy font-semibold">
+          <i data-lucide="home" class="w-5 h-5"></i><span>Trang chủ</span>
+        </button>
+        <button data-target="register" class="menu-btn w-full flex items-center space-x-3 px-4 py-3 rounded-lg hover:bg-burgundy">
+          <i data-lucide="file-text" class="w-5 h-5"></i><span>Đăng ký phòng</span>
+        </button>
+        <button data-target="payment" class="menu-btn w-full flex items-center space-x-3 px-4 py-3 rounded-lg hover:bg-burgundy">
+          <i data-lucide="credit-card" class="w-5 h-5"></i><span>Thanh toán</span>
+        </button>
+        <button data-target="report" class="menu-btn w-full flex items-center space-x-3 px-4 py-3 rounded-lg hover:bg-burgundy">
+          <i data-lucide="alert-circle" class="w-5 h-5"></i><span>Báo cáo sự cố</span>
+        </button>
+        <button data-target="extend" class="menu-btn w-full flex items-center space-x-3 px-4 py-3 rounded-lg hover:bg-burgundy">
+          <i data-lucide="calendar" class="w-5 h-5"></i><span>Gia hạn</span>
+        </button>
+        <button data-target="terminate" class="menu-btn w-full flex items-center space-x-3 px-4 py-3 rounded-lg hover:bg-burgundy">
+          <i data-lucide="file-x" class="w-5 h-5"></i><span>Thanh lý</span>
+        </button>
+        <button data-target="gym" class="menu-btn w-full flex items-center space-x-3 px-4 py-3 rounded-lg hover:bg-burgundy">
+          <i data-lucide="dumbbell" class="w-5 h-5"></i><span>Phòng thể chất</span>
+        </button>
+      </nav>
+    </div>
+
+    <div class="p-6 border-t border-white/20">
+      <div class="flex items-center space-x-3 mb-4">
+        <div class="w-10 h-10 bg-white rounded-full flex items-center justify-center">
+          <i data-lucide="user" class="w-6 h-6 text-burgundy"></i>
+        </div>
+        <div>
+          <p class="font-semibold" id="profileName">Nguyễn Văn A</p>
+          <p class="text-xs text-gray-300" id="profileMssv">SV12345</p>
+        </div>
+      </div>
+      <button class="w-full flex items-center justify-center space-x-2 px-4 py-2 btn-main rounded-lg transition">
+        <i data-lucide="log-out" class="w-4 h-4"></i><span>Đăng xuất</span>
+      </button>
+    </div>
+  </aside>
+
+  <!-- MAIN -->
+  <div class="flex-1 flex flex-col overflow-hidden">
+    <!-- HEADER -->
+    <header class="bg-navy text-white shadow-sm">
+      <div class="flex items-center justify-between px-6 py-4">
+        <button id="toggleSidebar" class="p-2 rounded-lg hover:bg-gray-800 transition">
+          <i data-lucide="menu" class="w-6 h-6"></i>
+        </button>
+        <div class="flex items-center gap-4">
+          <button id="bellBtn" class="relative p-2 rounded-lg hover:bg-gray-800 transition">
+            <i data-lucide="bell" class="w-6 h-6 text-white"></i>
+            <span id="notifBadge" class="absolute top-0 right-0 w-5 h-5 bg-burgundy text-white text-xs rounded-full flex items-center justify-center font-bold">3</span>
+          </button>
+          <div id="notifPopover" class="popover">
+            <div class="p-4">
+              <div class="flex items-center justify-between mb-2">
+                <h3 class="font-semibold text-gray-800">Thông báo</h3>
+                <button id="clearNotif" class="text-xs text-burgundy hover:underline">Đánh dấu đã đọc</button>
+              </div>
+              <ul id="notifList" class="space-y-3 text-sm text-gray-700 max-h-96 overflow-y-auto">
+                <!-- render bằng JS -->
+              </ul>
+            </div>
+          </div>
+        </div>
+      </div>
+    </header>
+
+    <!-- CONTENT -->
+    <main id="content" class="flex-1 overflow-y-auto p-6 bg-gray-50">
+
+      <!-- HOME -->
+      <section id="home" class="content-section">
+        <h1 class="text-3xl font-bold text-navy mb-6">Chào mừng đến hệ thống quản lý KTX</h1>
+        <div class="grid grid-cols-1 md:grid-cols-3 gap-6 mb-6">
+          <div class="bg-burgundy rounded-xl p-6 text-white shadow-lg">
+            <h3 class="text-lg font-semibold mb-2">Phòng hiện tại</h3>
+            <p class="text-3xl font-bold" id="roomNow">A203</p>
+            <p class="text-sm mt-2 opacity-90">Tòa A - Tầng 2</p>
+          </div>
+          <div class="bg-navy rounded-xl p-6 text-white shadow-lg">
+            <h3 class="text-lg font-semibold mb-2">Hạn thanh toán</h3>
+            <p class="text-3xl font-bold" id="dueDate">15/11</p>
+            <p class="text-sm mt-2 opacity-90">Còn 21 ngày</p>
+          </div>
+          <div class="bg-burgundy rounded-xl p-6 text-white shadow-lg">
+            <h3 class="text-lg font-semibold mb-2">Tiền phòng tháng này</h3>
+            <p class="text-3xl font-bold" id="roomFee">3.000.000đ</p>
+            <p class="text-sm mt-2 opacity-90" id="payState">Chưa thanh toán</p>
+          </div>
+        </div>
+
+        <div class="bg-white rounded-xl p-6 shadow-md">
+          <h2 class="text-xl font-bold text-navy mb-4">Thông báo mới nhất</h2>
+              
+          <div id="latestNoti" class="space-y-3">
+            <!-- JS sẽ tự render vào đây -->
+             
+          </div>
+      </section>
+
+
+      <!-- ĐĂNG KÝ PHÒNG -->
+      <section id="register" class="content-section hidden">
+        <h1 class="text-3xl font-bold text-navy mb-6">Đăng ký phòng</h1>
+
+        <form id="registerForm" class="bg-white rounded-xl p-6 shadow-md space-y-4">
+          <!-- Hàng 1 -->
+          <div class="grid md:grid-cols-3 gap-4">
+            <div>
+              <label class="block text-sm font-semibold text-gray-700 mb-2">Họ và tên</label>
+              <input id="regName" type="text" class="w-full p-3 border border-gray-300 rounded-lg" placeholder="Nhập họ và tên" required>
+            </div>
+            <div>
+              <label class="block text-sm font-semibold text-gray-700 mb-2">Mã số sinh viên</label>
+              <input id="regMssv" type="text" class="w-full p-3 border border-gray-300 rounded-lg" placeholder="Nhập MSSV" required>
+            </div>
+            <div>
+              <label class="block text-sm font-semibold text-gray-700 mb-2">Số CCCD</label>
+              <input id="regCccd" type="text" class="w-full p-3 border border-gray-300 rounded-lg" placeholder="Nhập số CCCD" required>
+            </div>
+          </div>
+
+          <!-- Hàng 2 -->
+          <div class="grid md:grid-cols-3 gap-4">
+            <div>
+              <label class="block text-sm font-semibold text-gray-700 mb-2">Số điện thoại</label>
+              <input id="regPhone" type="tel" class="w-full p-3 border border-gray-300 rounded-lg" placeholder="Nhập số điện thoại" required>
+            </div>
+            <div>
+              <label class="block text-sm font-semibold text-gray-700 mb-2">Năm học</label>
+              <select id="regYear" class="w-full p-3 border border-gray-300 rounded-lg" required>
+                <option value="">-- Chọn năm học --</option>
+                <option value="1">Năm 1</option>
+                <option value="2">Năm 2</option>
+                <option value="3">Năm 3</option>
+                <option value="4">Năm 4</option>
+              </select>
+            </div>
+            <div>
+              <label class="block text-sm font-semibold text-gray-700 mb-2">Cơ sở</label>
+              <div class="flex items-center gap-6">
+                <label class="flex items-center gap-2">
+                  <input type="radio" name="regCampus" value="Phan Huy Ích" class="text-burgundy" required>
+                  <span>Phan Huy Ích</span>
+                </label>
+                <label class="flex items-center gap-2">
+                  <input type="radio" name="regCampus" value="Cơ sở 3" class="text-burgundy">
+                  <span>Cơ sở 3</span>
+                </label>
+              </div>
+            </div>
+          </div>
+
+          <!-- Hàng 3 -->
+          <div class="grid md:grid-cols-3 gap-4">
+            <div>
+              <label class="block text-sm font-semibold text-gray-700 mb-2">Tình trạng học tập</label>
+              <select id="regStatus" class="w-full p-3 border border-gray-300 rounded-lg" required>
+                <option value="">-- Chọn tình trạng --</option>
+                <option value="Còn học">Còn học</option>
+                <option value="Bảo lưu">Bảo lưu</option>
+                <option value="Đã tốt nghiệp">Đã tốt nghiệp</option>
+              </select>
+            </div>
+            <div id="scoreWrapper">
+              <label class="block text-sm font-semibold text-gray-700 mb-2">Điểm rèn luyện</label>
+              <input id="regScore" type="text" class="w-full p-3 border border-gray-300 rounded-lg" placeholder="Nhập điểm rèn luyện (≥ 65)">
+            </div>
+            <div>
+              <label class="block text-sm font-semibold text-gray-700 mb-2">Minh chứng</label>
+              <input id="regProof" type="file" accept=".pdf,.jpg,.jpeg,.png" class="w-full p-2 border border-gray-300 rounded-lg bg-gray-50">
+              <p id="proofHint" class="text-xs text-gray-500 mt-1 italic">Chọn năm học để hiển thị yêu cầu minh chứng.</p>
+            </div>
+          </div>
+
+          <button type="submit" class="w-full btn-main text-white py-3 rounded-lg font-semibold transition bg-burgundy hover:bg-navy">
+            Gửi đăng ký
+          </button>
+        </form>
+
+        <!-- Đơn chờ duyệt -->
+        <div id="registerPending" class="hidden bg-white rounded-xl p-6 shadow-md mt-6">
+          <div class="text-center mb-6">
+            <div class="w-20 h-20 bg-yellow-100 rounded-full flex items-center justify-center mx-auto mb-4">
+              <i data-lucide="alert-circle" class="w-10 h-10 text-yellow-600"></i>
+            </div>
+            <h2 class="text-2xl font-bold text-gray-800 mb-2">Đơn đang chờ duyệt!</h2>
+            <p class="text-gray-600">Đơn đăng ký của bạn đang chờ được duyệt</p>
+          </div>
+          <div class="bg-yellow-50 border-2 border-yellow-200 rounded-lg p-4 mb-6">
+            <div class="flex items-center justify-between mb-2">
+              <span class="font-semibold text-gray-700">Trạng thái:</span>
+              <span class="px-3 py-1 bg-yellow-500 text-white rounded-full text-sm font-semibold">Chờ duyệt</span>
+            </div>
+            <div class="text-sm text-gray-700 space-y-1 mt-4" id="pendingInfo"></div>
+          </div>
+          <div class="bg-navy/5 border border-navy/20 rounded-lg p-4 mb-4">
+            <p class="text-sm text-navy"><strong>Lưu ý:</strong> Thời gian duyệt đơn thường từ 2–3 ngày làm việc. Ban quản lý sẽ liên hệ qua SĐT đã đăng ký.</p>
+          </div>
+          <button id="newRegBtn" class="w-full bg-gray-600 text-white py-3 rounded-lg font-semibold hover:bg-gray-700 transition">Gửi đơn mới</button>
+        </div>
+      </section>
+
+      <!-- THANH TOÁN -->
+      <section id="payment" class="content-section hidden">
+        <h1 class="text-3xl font-bold text-gray-800 mb-6">Thanh toán</h1>
+
+        <div id="needPayBanner" class="hidden mb-4 p-4 rounded-lg bg-amber-50 border border-amber-200 text-amber-800">
+          <strong>Yêu cầu thanh toán:</strong> Bạn có giao dịch gia hạn đang chờ thanh toán.
+        </div>
+
+        <div class="bg-white rounded-xl p-6 shadow-md">
+          <div class="mb-6 space-y-3">
+            <div>
+              <h2 class="text-xl font-bold text-gray-800 mb-2">Tháng thanh toán</h2>
+              <p id="currentMonthLabel" class="text-lg font-semibold text-navy"></p>
+            </div>
+
+            <div class="flex justify-between py-2 border-b">
+              <span class="text-gray-600">Tiền phòng</span>
+              <span id="roomFeeDisplay" class="font-semibold text-gray-800">—</span>
+            </div>
+
+            <div class="flex justify-between py-2 border-b items-center">
+              <span class="text-gray-600">Tiền phạt (nếu có)</span>
+              <input id="fineInput" type="number" min="0" value="0" class="w-32 p-2 border rounded text-right" />
+            </div>
+
+            <div class="flex justify-between py-3 text-lg font-bold border-t-2">
+              <span>Tổng cộng</span>
+              <span id="grandTotal" class="text-navy font-bold">—</span>
+            </div>
+          </div>
+
+          <div class="space-y-3">
+            <button class="payBtn w-full bg-navy text-white py-3 rounded-lg font-semibold hover:bg-blue-900 transition">
+              Thanh toán qua VNPay
+            </button>
+          </div>
+        </div>
+
+        <div class="bg-white rounded-xl p-6 shadow-md mt-6">
+          <h2 class="text-xl font-bold text-gray-800 mb-4">Hóa đơn hàng tháng</h2>
+          <div id="invoiceList" class="space-y-2"></div>
+        </div>
+      </section>
+
+      <!-- BÁO CÁO SỰ CỐ -->
+      <section id="report" class="content-section hidden">
+        <h1 class="text-3xl font-bold text-gray-800 mb-6">Báo cáo sự cố</h1>
+
+        <!-- Form báo cáo -->
+        <div class="bg-white rounded-xl p-6 shadow-md space-y-4">
+          <div>
+            <label class="block text-sm font-semibold text-gray-700 mb-2">Loại sự cố</label>
+            <select id="issueType" class="w-full p-3 border border-gray-300 rounded-lg">
+              <option>Hư hỏng điện nước</option>
+              <option>Cơ sở vật chất</option>
+              <option>Vệ sinh</option>
+              <option>An ninh</option>
+              <option>Khác</option>
+            </select>
+          </div>
+
+          <div>
+            <label class="block text-sm font-semibold text-gray-700 mb-2">Mô tả chi tiết</label>
+            <textarea id="issueDesc" class="w-full p-3 border border-gray-300 rounded-lg h-32" placeholder="Vui lòng mô tả chi tiết sự cố..."></textarea>
+          </div>
+
+          <div>
+            <label class="block text-sm font-semibold text-gray-700 mb-2">Tải hình ảnh minh chứng</label>
+            <input id="issueImage" type="file" accept=".jpg,.jpeg,.png" class="w-full p-2 border border-gray-300 rounded-lg bg-gray-50">
+            <p class="text-xs text-gray-500 mt-1 italic">Hỗ trợ định dạng .jpg, .jpeg, .png (tối đa 5MB).</p>
+          </div>
+
+          <button id="sendIssue" class="w-full bg-burgundy text-white py-3 rounded-lg font-semibold hover:bg-navy transition">
+            Gửi báo cáo
+          </button>
+        </div>
+
+        <!-- Danh sách sự cố -->
+        <div class="bg-white rounded-xl p-6 shadow-md mt-6">
+          <h2 class="text-xl font-bold text-gray-800 mb-4">Danh sách báo cáo của tôi</h2>
+          <div id="issueList" class="space-y-3"></div>
+        </div>
+      </section>
+
+
+      <!-- GIA HẠN -->
+      <section id="extend" class="content-section hidden">
+        <h1 class="text-3xl font-bold text-gray-800 mb-6">Gia hạn hợp đồng KTX</h1>
+
+        <!-- Thông báo thành công -->
+        <div id="extendSuccess" class="hidden mb-4 p-4 rounded-lg bg-green-50 border border-green-200 text-green-800">
+          ✅ Gia hạn thành công! Hợp đồng mới đã được cập nhật.
+        </div>
+
+        <!-- Hợp đồng cũ -->
+        <div id="oldContractWrap" class="bg-white rounded-xl p-6 shadow-md mb-6">
+          <h2 class="text-xl font-bold text-burgundy mb-4">📜 Hợp đồng cũ</h2>
+          <div id="oldContract" class="grid md:grid-cols-2 gap-4 text-gray-700"></div>
+        </div>
+
+        <!-- Hợp đồng mới -->
+        <div id="newContractWrap" class="bg-white rounded-xl p-6 shadow-md mb-6 hidden">
+          <h2 class="text-xl font-bold text-navy mb-4">🆕 Hợp đồng mới</h2>
+          <div id="newContract" class="grid md:grid-cols-2 gap-4 text-gray-700"></div>
+        </div>
+
+        <div class="flex gap-3">
+          <button id="confirmExtend" class="flex-1 bg-burgundy text-white py-3 rounded-lg font-semibold hover:bg-navy transition">
+            Xác nhận gia hạn
+          </button>
+          <button id="gotoPay" class="hidden flex-1 bg-amber-600 text-white py-3 rounded-lg font-semibold hover:bg-amber-700 transition">
+            Đi tới thanh toán
+          </button>
+        </div>
+      </section>
+
+      <!-- THANH LÝ HỢP ĐỒNG -->
+      <section id="terminate" class="content-section hidden">
+        <h1 class="text-3xl font-bold text-gray-800 mb-6">Thanh lý hợp đồng KTX</h1>
+
+        <!-- Thông báo đã thanh lý -->
+        <div id="terminateSuccess" class="hidden mb-4 p-4 rounded-lg bg-green-50 border border-green-200 text-green-800">
+          ✅ Đơn thanh lý đã được gửi thành công! Ban quản lý sẽ liên hệ với bạn trong vòng 48h.
+        </div>
+
+        <!-- Thông tin hợp đồng hiện tại -->
+        <div class="bg-white rounded-xl p-6 shadow-md mb-6">
+          <h2 class="text-xl font-bold text-navy mb-4">📋 Thông tin hợp đồng hiện tại</h2>
+          <div id="currentContractInfo" class="grid md:grid-cols-2 gap-4 text-gray-700">
+            <!-- JS render -->
+          </div>
+        </div>
+
+        <!-- Form thanh lý -->
+        <div id="terminateForm" class="bg-white rounded-xl p-6 shadow-md space-y-4">
+          <div class="bg-amber-50 border-l-4 border-amber-500 p-4 mb-4">
+            <div class="flex items-start">
+              <i data-lucide="alert-triangle" class="w-5 h-5 text-amber-600 mr-3 mt-0.5"></i>
+              <div>
+                <p class="font-semibold text-amber-800">Lưu ý quan trọng:</p>
+                <ul class="text-sm text-amber-700 mt-2 space-y-1 list-disc list-inside">
+                  <li>Bạn phải báo trước <strong>30 ngày</strong> trước ngày muốn thanh lý hợp đồng</li>
+                  <li>Thanh lý trước hạn có thể phát sinh phí phạt</li>
+                  <li>Vui lòng hoàn trả phòng trong tình trạng tốt</li>
+                  <li>Các khoản nợ (nếu có) phải được thanh toán trước khi thanh lý</li>
+                </ul>
+              </div>
+            </div>
+          </div>
+
+          <div>
+            <label class="block text-sm font-semibold text-gray-700 mb-2">Ngày dự kiến thanh lý <span class="text-red-500">*</span></label>
+            <input id="terminateDate" type="date" class="w-full p-3 border border-gray-300 rounded-lg" required>
+            <p class="text-xs text-gray-500 mt-1" id="dateDiffMessage"></p>
+          </div>
+
+          <div>
+            <label class="block text-sm font-semibold text-gray-700 mb-2">Lý do thanh lý <span class="text-red-500">*</span></label>
+            <select id="terminateReason" class="w-full p-3 border border-gray-300 rounded-lg" required>
+              <option value="">-- Chọn lý do --</option>
+              <option>Tốt nghiệp</option>
+              <option>Chuyển trường</option>
+              <option>Bảo lưu học tập</option>
+              <option>Thuê nhà bên ngoài</option>
+              <option>Vấn đề tài chính</option>
+              <option>Vấn đề sức khỏe</option>
+              <option>Lý do khác</option>
+            </select>
+          </div>
+
+          <div id="otherReasonWrap" class="hidden">
+            <label class="block text-sm font-semibold text-gray-700 mb-2">Mô tả chi tiết lý do</label>
+            <textarea id="terminateReasonDetail" class="w-full p-3 border border-gray-300 rounded-lg h-24" placeholder="Vui lòng mô tả chi tiết lý do thanh lý..."></textarea>
+          </div>
+
+          <div>
+            <label class="block text-sm font-semibold text-gray-700 mb-2">Số điện thoại liên hệ</label>
+            <input id="terminatePhone" type="tel" class="w-full p-3 border border-gray-300 rounded-lg" placeholder="Nhập số điện thoại">
+          </div>
+
+          <div class="bg-blue-50 border border-blue-200 rounded-lg p-4">
+            <p class="text-sm text-blue-800">
+              <strong>📌 Quy trình thanh lý:</strong><br>
+              1. Gửi đơn thanh lý (phải trước 30 ngày)<br>
+              2. Ban quản lý kiểm tra và phê duyệt<br>
+              3. Thanh toán các khoản còn nợ (nếu có)<br>
+              4. Kiểm tra tình trạng phòng<br>
+              5. Hoàn tất thủ tục và trả phòng
+            </p>
+          </div>
+
+          <button id="submitTerminate" class="w-full bg-red-600 text-white py-3 rounded-lg font-semibold hover:bg-red-700 transition">
+            Gửi đơn thanh lý
+          </button>
+        </div>
+
+        <!-- Đơn thanh lý đang chờ -->
+        <div id="terminatePending" class="hidden bg-white rounded-xl p-6 shadow-md mt-6">
+          <div class="text-center mb-6">
+            <div class="w-20 h-20 bg-blue-100 rounded-full flex items-center justify-center mx-auto mb-4">
+              <i data-lucide="clock" class="w-10 h-10 text-blue-600"></i>
+            </div>
+            <h2 class="text-2xl font-bold text-gray-800 mb-2">Đơn thanh lý đang được xử lý</h2>
+            <p class="text-gray-600">Ban quản lý đang xem xét đơn thanh lý của bạn</p>
+          </div>
+          <div class="bg-blue-50 border-2 border-blue-200 rounded-lg p-4 mb-6">
+            <div class="flex items-center justify-between mb-2">
+              <span class="font-semibold text-gray-700">Trạng thái:</span>
+              <span class="px-3 py-1 bg-blue-500 text-white rounded-full text-sm font-semibold">Đang xử lý</span>
+            </div>
+            <div class="text-sm text-gray-700 space-y-1 mt-4" id="terminatePendingInfo"></div>
+          </div>
+          <button id="cancelTerminate" class="w-full bg-gray-600 text-white py-3 rounded-lg font-semibold hover:bg-gray-700 transition">Hủy đơn thanh lý</button>
+        </div>
+      </section>
+
+      
+      <!-- PHÒNG THỂ CHẤT (đã nâng cấp) -->
+      <section id="gym" class="content-section hidden">
+        <h1 class="text-3xl font-bold text-navy mb-6">Đăng ký phòng thể chất</h1>
+
+        <div class="bg-white rounded-xl p-6 shadow-md space-y-4">
+          <div class="grid md:grid-cols-2 gap-4">
+            <div>
+              <label class="block text-sm font-semibold text-gray-700 mb-2">Dịch vụ</label>
+              <select id="gymService" class="w-full p-3 border border-gray-300 rounded-lg">
+                <option value="">-- Chọn dịch vụ --</option>
+                <option>Bóng rổ</option>
+                <option>Hồ bơi</option>
+                <option>Gym</option>
+                <option>Tennis</option>
+                <option>Bóng chuyền</option>
+              </select>
+            </div>
+            <div>
+              <label class="block text-sm font-semibold text-gray-700 mb-2">Ngày</label>
+              <input id="gymDate" type="date" class="w-full p-3 border border-gray-300 rounded-lg" />
+            </div>
+          </div>
+
+          <button id="gymCheck" class="w-full btn-main text-white py-3 rounded-lg font-semibold transition">
+            Xem ca khả dụng
+          </button>
+        </div>
+
+        <div id="gymSlots" class="bg-white rounded-xl p-6 shadow-md mt-6 hidden">
+          <h2 class="text-xl font-bold text-navy mb-4">Các ca khả dụng</h2>
+          <div id="slotList" class="grid md:grid-cols-2 gap-4"></div>
+        </div>
+
+        <div class="bg-white rounded-xl p-6 shadow-md mt-6">
+          <h2 class="text-xl font-bold text-navy mb-4">Lịch sử đăng ký</h2>
+          <div id="gymList" class="space-y-2">
+            <!-- render -->
+          </div>
+        </div>
+      </section>
+
+    </main>
+
+    <!-- FOOTER -->
+    <footer class="bg-burgundy text-white py-6 text-center text-sm">
+      <p>© 2025 Van Lang University — Hệ thống Quản lý Ký túc xá (KTX Manager)</p>
+    </footer>
+  </div>
+
+  <script>
+    lucide.createIcons();
+
+    // ======== Helpers ========
+    const VND = n => (n || 0).toLocaleString('vi-VN') + 'đ';
+    const fmtDate = (d) => {
+      const dd = String(d.getDate()).padStart(2,'0');
+      const mm = String(d.getMonth()+1).padStart(2,'0');
+      const yyyy = d.getFullYear();
+      return `${dd}/${mm}/${yyyy}`;
+    };
+    const addMonths = (d, m) => {
+      const nd = new Date(d);
+      nd.setMonth(nd.getMonth() + m);
+      return nd;
+    };
+
+    // ======== State (persisted) ========
+    const LS = {
+      get: (k, def) => { try { return JSON.parse(localStorage.getItem(k)) ?? def; } catch { return def; } },
+      set: (k, v) => localStorage.setItem(k, JSON.stringify(v)),
+      del: (k) => localStorage.removeItem(k)
+    };
+
+    let registerData = LS.get('registerData', null);
+    let extendNeedPay = LS.get('extendNeedPay', false);
+    let extendPaid = LS.get('extendPaid', false);
+    let issues = LS.get('issues', []);
+    let invoices = LS.get('invoices', null);
+    let gymRegs = LS.get('gymRegs', []);
+    let terminateData = LS.get('terminateData', null);
+
+    // init invoices (12 tháng)
+    if (!invoices) {
+      const now = new Date();
+      const y = now.getFullYear();
+      invoices = Array.from({length:12}, (_,i)=>({
+        month: i+1, year: y, amount: 3000000, paid: (i < now.getMonth())
+      }));
+      LS.set('invoices', invoices);
+    }
+
+    // ======== Sidebar toggle ========
+    document.getElementById('toggleSidebar').addEventListener('click', () => {
+      document.getElementById('sidebar').classList.toggle('hidden');
+    });
+
+    // ======== Tabs ========
+    const buttons = document.querySelectorAll('.menu-btn');
+    const sections = document.querySelectorAll('.content-section');
+
+    const activateTab = (id) => {
+      buttons.forEach(b => b.classList.remove('bg-white','text-burgundy','font-semibold'));
+      sections.forEach(s => s.classList.add('hidden'));
+
+      document.querySelector(`.menu-btn[data-target="${id}"]`)
+        ?.classList.add('bg-white','text-burgundy','font-semibold');
+      document.getElementById(id)?.classList.remove('hidden');
+
+      if (id === 'payment') renderPayment();
+      if (id === 'register') renderRegister();
+      if (id === 'report') renderIssues();
+      if (id === 'gym') renderGym();
+      if (id === 'extend') renderExtend();
+      if (id === 'terminate') renderTerminate();
+
+      if (id === 'home') {
+        renderHome();
+        renderNotifs();
+      }
+    };
+
+    buttons.forEach(btn => btn.addEventListener('click', () => activateTab(btn.dataset.target)));
+
+    // ======== Notifications popover ========
+    const bellBtn = document.getElementById('bellBtn');
+    const notifPopover = document.getElementById('notifPopover');
+    const notifListEl = document.getElementById('notifList');
+    const notifBadge = document.getElementById('notifBadge');
+
+    let notifications = LS.get('notifs', [
+      { title: 'Nhắc nhở thanh toán', message: 'Vui lòng thanh toán tiền phòng trước ngày 15/11', type: 'info' },
+      { title: 'Bảo trì hệ thống điện', message: 'Tòa A sẽ cắt điện từ 8h–12h ngày 27/10', type: 'warn' },
+      { title: 'Cập nhật nội quy KTX', message: 'Áp dụng quy định mới từ tháng 11', type: 'info' },
+      { title: 'Vệ sinh khu vực chung', message: 'Tổng vệ sinh toàn KTX vào ngày 14/11', type: 'warn' },
+      { title: 'Sự kiện Phòng Đẹp – Sống Xanh', message: 'Trang trí phòng từ 20–25/11', type: 'info' },
+      { title: 'Kiểm tra PCCC định kỳ', message: 'Toàn bộ KTX sẽ kiểm tra hệ thống PCCC vào 18/11', type: 'warn' },
+      { title: 'Đăng ký gia hạn hợp đồng', message: 'Sinh viên có nhu cầu ở tiếp học kỳ sau vui lòng gia hạn trước 30/11', type: 'info' },
+      { title: 'Thông báo thanh lý hợp đồng', message: 'Sinh viên muốn thanh lý cần báo trước 30 ngày', type: 'warn' },
+      { title: 'Lịch nghỉ Tết Nguyên Đán', message: 'KTX đóng cửa từ 25/01 - 05/02/2025', type: 'info' },
+      { title: 'Bổ sung quy định mới', message: 'Cấm nấu ăn trong phòng, vi phạm sẽ bị xử lý kỷ luật', type: 'warn' }
+    ]);
+
+    // ======== Render notifications ========
+    const renderNotifs = () => {
+      notifListEl.innerHTML = '';
+      const latest = document.getElementById("latestNoti");
+      if (!latest) return;
+      latest.innerHTML = "";
+
+      notifications.forEach(n => {
+        const icon = n.type === "warn" ? "alert-triangle" : "bell";
+        const color = n.type === "warn" ? "text-yellow-600" : "text-blue-600";
+        const bg = n.type === "warn" ? "bg-yellow-50" : "bg-blue-50";
+
+        const li = document.createElement("li");
+        li.className = `p-3 rounded mb-2 ${bg}`;
+        li.innerHTML = `
+          <div class="flex items-start">
+            <i data-lucide="${icon}" class="w-5 h-5 ${color} mr-3 mt-1"></i>
+            <div>
+              <p class="font-semibold text-gray-800">${n.title}</p>
+              <p class="text-sm text-gray-600">${n.message}</p>
+            </div>
+          </div>`;
+        notifListEl.appendChild(li);
+
+        const box = document.createElement("div");
+        box.className = `flex items-start p-3 rounded-lg mb-2 ${bg}`;
+        box.innerHTML = `
+          <i data-lucide="${icon}" class="w-5 h-5 ${color} mr-3 mt-1"></i>
+          <div>
+            <p class="font-semibold text-gray-800">${n.title}</p>
+            <p class="text-sm text-gray-600">${n.message}</p>
+          </div>`;
+        latest.appendChild(box);
+      });
+
+      lucide.createIcons();
+      notifBadge.textContent = notifications.length;
+      notifBadge.style.display = notifications.length ? "flex" : "none";
+      LS.set("notifs", notifications);
+    };
+
+    bellBtn.addEventListener('click', () => {
+      notifPopover.style.display =
+        notifPopover.style.display === 'block' ? 'none' : 'block';
+    });
+
+    document.getElementById('clearNotif').addEventListener('click', () => {
+      notifications = [];
+      renderNotifs();
+      lucide.createIcons();
+    });
+
+    document.addEventListener('click', (e) => {
+      if (!notifPopover.contains(e.target) && !bellBtn.contains(e.target)) {
+        notifPopover.style.display = 'none';
+      }
+    });
+
+    // ======== Register ========
+    const registerForm = document.getElementById('registerForm');
+    const registerPending = document.getElementById('registerPending');
+    const pendingInfo = document.getElementById('pendingInfo');
+    const newRegBtn = document.getElementById('newRegBtn');
+    const regYear = document.getElementById("regYear");
+    const regProof = document.getElementById("regProof");
+    const regScore = document.getElementById("regScore");
+    const scoreWrapper = document.getElementById("scoreWrapper");
+    const proofHint = document.getElementById("proofHint");
+
+    regYear?.addEventListener("change", () => {
+      const year = Number(regYear.value);
+      if (!year) {
+        proofHint.textContent = "Chọn năm học để hiển thị yêu cầu minh chứng.";
+        scoreWrapper.classList.remove("hidden");
+        return;
+      }
+      if (year === 1) {
+        scoreWrapper.classList.add("hidden");
+        proofHint.textContent = "📄 Sinh viên năm 1: Tải giấy báo nhập học.";
+      } else {
+        scoreWrapper.classList.remove("hidden");
+        proofHint.textContent = "📊 Sinh viên năm 2–4: Tải bảng điểm học tập của năm học gần nhất";
+      }
+    });
+
+    let currentFee = 0;
+    const campusRadios = document.querySelectorAll('input[name="regCampus"]');
+    campusRadios.forEach(radio => {
+      radio.addEventListener("change", () => {
+        currentFee = radio.value === "Phan Huy Ích" ? 1500000 : 3000000;
+      });
+    });
+
+    const toggleGymAccess = () => {
+      const gymButton = document.querySelector('[data-target="gym"]');
+      if (!gymButton) return;
+
+      if (registerData && registerData.campus === "Phan Huy Ích") {
+        gymButton.classList.add("hidden");
+        const currentSection = document.querySelector(".content-section:not(.hidden)");
+        if (currentSection && currentSection.id === "gym") {
+          alert("⚠️ Cơ sở Phan Huy Ích không hỗ trợ phòng thể chất.");
+          activateTab("home");
+        }
+      } else {
+        gymButton.classList.remove("hidden");
+      }
+    };
+
+    const renderRegister = () => {
+      if (registerData) {
+        registerForm.classList.add('hidden');
+        registerPending.classList.remove('hidden');
+        pendingInfo.innerHTML = `
+          <p><strong>Họ tên:</strong> ${registerData.name}</p>
+          <p><strong>MSSV:</strong> ${registerData.mssv}</p>
+          <p><strong>CCCD:</strong> ${registerData.cccd}</p>
+          <p><strong>Năm học:</strong> Năm ${registerData.year}</p>
+          <p><strong>Cơ sở:</strong> ${registerData.campus}</p>
+          <p><strong>Tình trạng:</strong> ${registerData.status}</p>
+          <p><strong>Điểm rèn luyện:</strong> ${registerData.year === 1 ? 'Không yêu cầu' : (registerData.score || '—')}</p>
+          <p><strong>File minh chứng:</strong> ${registerData.fileName || 'Chưa có'}</p>
+          <p><strong>SĐT:</strong> ${registerData.phone}</p>
+          <p><strong>Ngày gửi:</strong> ${registerData.date}</p>
+          <p class="mt-2"><strong>Số tiền:</strong> 
+            <span class="text-burgundy font-bold">${registerData.fee.toLocaleString('vi-VN')}đ</span>
+          </p>
+        `;
+        document.getElementById('profileName').textContent = registerData.name || 'Nguyễn Văn A';
+        document.getElementById('profileMssv').textContent = registerData.mssv || 'SV12345';
+      } else {
+        registerForm.classList.remove('hidden');
+        registerPending.classList.add('hidden');
+      }
+      toggleGymAccess();
+    };
+
+    registerForm?.addEventListener('submit', (e) => {
+      e.preventDefault();
+      const name = document.getElementById('regName').value.trim();
+      const mssv = document.getElementById('regMssv').value.trim();
+      const cccd = document.getElementById('regCccd').value.trim();
+      const phone = document.getElementById('regPhone').value.trim();
+      const campus = document.querySelector('input[name="regCampus"]:checked')?.value || "";
+      const year = Number(document.getElementById('regYear').value);
+      const status = document.getElementById('regStatus').value;
+      const score = document.getElementById('regScore').value.trim();
+      const file = regProof.files[0];
+
+      if (!file) {
+        alert("⚠️ Vui lòng tải lên file minh chứng!");
+        return;
+      }
+
+      if (year >= 2) {
+        if (!score) {
+          alert("⚠️ Vui lòng nhập điểm rèn luyện (≥ 65)");
+          return;
+        }
+        const scoreVal = Number(score);
+        if (isNaN(scoreVal) || scoreVal < 65) {
+          alert("⚠️ Điểm rèn luyện phải là số và ≥ 65!");
+          return;
+        }
+      }
+
+      const fee = campus === "Phan Huy Ích" ? 1500000 : 3000000;
+
+      registerData = {
+        name, mssv, cccd, phone, campus, year, status,
+        score: year === 1 ? "Không yêu cầu" : score,
+        fileName: file.name,
+        fee,
+        date: fmtDate(new Date())
+      };
+      LS.set('registerData', registerData);
+      renderRegister();
+      alert('✅ Đơn đăng ký đã được gửi!');
+    });
+
+    newRegBtn?.addEventListener('click', () => {
+      registerData = null;
+      LS.del('registerData');
+      renderRegister();
+    });
+
+    // ======== Payment ========
+    const fineInput = document.getElementById('fineInput');
+    const grandTotal = document.getElementById('grandTotal');
+    const roomFeeDisplay = document.getElementById('roomFeeDisplay');
+    const payButtons = document.querySelectorAll('.payBtn');
+    const invoiceList = document.getElementById('invoiceList');
+    const needPayBanner = document.getElementById('needPayBanner');
+    const currentMonthLabel = document.getElementById('currentMonthLabel');
+
+    const getRoomFee = () => {
+      return registerData?.campus === "Phan Huy Ích" ? 1500000 : 3000000;
+    };
+
+    const calcTotal = () => {
+      const fine = Number(fineInput.value || 0);
+      const roomFee = getRoomFee();
+      roomFeeDisplay.textContent = VND(roomFee);
+      grandTotal.textContent = VND(roomFee + Math.max(0, fine));
+    };
+    fineInput.addEventListener('input', calcTotal);
+
+    const renderInvoices = () => {
+      invoiceList.innerHTML = '';
+      invoices.forEach((inv, idx) => {
+        const row = document.createElement('div');
+        row.className = 'flex items-center justify-between p-3 rounded border';
+        row.innerHTML = `
+          <div class="text-gray-700">Tháng ${String(inv.month).padStart(2,'0')}/${inv.year}</div>
+          <div class="flex items-center gap-4">
+            <div class="${inv.paid ? 'text-green-600' : 'text-amber-600'} font-semibold">
+              ${inv.paid ? 'Đã thanh toán' : 'Chưa thanh toán'}
+            </div>
+          </div>`;
+        invoiceList.appendChild(row);
+      });
+
+      document.querySelectorAll('.miniPay').forEach(btn => {
+        btn.addEventListener('click', () => {
+          const i = Number(btn.getAttribute('data-idx'));
+          invoices[i].paid = true;
+          LS.set('invoices', invoices);
+          renderInvoices();
+          alert(`✅ Đã thanh toán tiền phòng Tháng ${String(invoices[i].month).padStart(2,'0')}/${invoices[i].year}!`);
+          renderHome();
+        });
+      });
+    };
+
+    const renderCurrentMonthLabel = () => {
+      const now = new Date();
+      const month = String(now.getMonth() + 1).padStart(2, '0');
+      const year = now.getFullYear();
+      currentMonthLabel.textContent = `Tháng ${month}/${year}`;
+    };
+
+    const renderPayment = () => {
+      renderCurrentMonthLabel();
+      calcTotal();
+      renderInvoices();
+      needPayBanner.classList.toggle('hidden', !extendNeedPay);
+    };
+
+    payButtons.forEach(b => {
+      b.addEventListener('click', () => {
+        const now = new Date();
+        const m = now.getMonth();
+        const monthLabel = `Tháng ${String(m + 1).padStart(2, '0')}/${now.getFullYear()}`;
+        const roomFee = getRoomFee();
+
+        if (extendNeedPay) {
+          alert(`💳 Thanh toán VNPay thành công!\n✅ Gia hạn hợp đồng thêm 1 năm.`);
+          extendNeedPay = false;
+          extendPaid = true;
+          LS.set('extendNeedPay', false);
+          LS.set('extendPaid', true);
+          activateTab('extend');
+        } else {
+          if (invoices[m]) {
+            invoices[m].paid = true;
+            LS.set('invoices', invoices);
+            renderInvoices();
+          }
+          document.getElementById('payState').textContent = 'Đã thanh toán';
+          alert(`💳 Thanh toán VNPay thành công!\n✅ Đã thanh toán tiền phòng ${monthLabel} (${VND(roomFee)}).`);
+          renderHome();
+        }
+      });
+    });
+
+    // ======== Issues (Reports) ========
+    const issueType = document.getElementById('issueType');
+    const issueDesc = document.getElementById('issueDesc');
+    const issueImage = document.getElementById('issueImage');
+    const sendIssue = document.getElementById('sendIssue');
+    const issueList = document.getElementById('issueList');
+
+    const renderIssues = () => {
+      issueList.innerHTML = '';
+      if (!issues.length) {
+        issueList.innerHTML = `<div class="text-gray-500 text-sm">Chưa có báo cáo nào.</div>`;
+        return;
+      }
+
+      issues.slice().reverse().forEach((it, index) => {
+        const card = document.createElement('div');
+        card.className = 'p-4 rounded border bg-gray-50 hover:bg-gray-100 transition';
+
+        let statusColor = 'text-amber-600';
+        let bgStatus = 'bg-amber-100';
+        if (it.status === 'Đang xử lý') {
+          statusColor = 'text-blue-600';
+          bgStatus = 'bg-blue-100';
+        } else if (it.status === 'Đã xử lý') {
+          statusColor = 'text-green-600';
+          bgStatus = 'bg-green-100';
+        }
+
+        card.innerHTML = `
+          <div class="flex items-center justify-between">
+            <div class="font-semibold text-gray-800">${it.type}</div>
+            <div class="text-xs text-gray-500">${it.time}</div>
+          </div>
+          <p class="text-sm text-gray-700 mt-2">${it.desc}</p>
+          ${it.imageName
+            ? `<p class="text-sm text-gray-600 mt-2">📎 Hình ảnh: <span class="font-medium">${it.imageName}</span></p>`
+            : ''}
+          <div class="mt-3">
+            <span class="px-3 py-1 text-sm font-semibold rounded-full ${statusColor} ${bgStatus}">
+              ${it.status}
+            </span>
+          </div>
+        `;
+        issueList.appendChild(card);
+      });
+    };
+
+    sendIssue.addEventListener('click', () => {
+      const type = issueType.value;
+      const desc = issueDesc.value.trim();
+      const file = issueImage.files[0];
+
+      if (!desc) {
+        alert('⚠️ Vui lòng nhập mô tả chi tiết sự cố.');
+        return;
+      }
+
+      let imageName = '';
+      if (file) {
+        if (file.size > 5 * 1024 * 1024) {
+          alert('⚠️ Dung lượng ảnh vượt quá 5MB. Vui lòng chọn ảnh nhỏ hơn.');
+          return;
+        }
+        imageName = file.name;
+      }
+
+      const newIssue = {
+        type,
+        desc,
+        imageName,
+        status: 'Đang chờ tiếp nhận',
+        time: fmtDate(new Date())
+      };
+
+      issues.push(newIssue);
+      LS.set('issues', issues);
+      issueDesc.value = '';
+      issueImage.value = '';
+      renderIssues();
+      alert('✅ Báo cáo sự cố đã được gửi!');
+    });
+
+    issues.forEach((it) => {
+      if (it.status === 'Đang chờ tiếp nhận') {
+        const rand = Math.random();
+        if (rand > 0.7) it.status = 'Đang xử lý';
+        else if (rand > 0.9) it.status = 'Đã xử lý';
+      }
+    });
+    LS.set('issues', issues);
+
+    // ======== Extend ========
+    const exSuccess = document.getElementById("extendSuccess");
+    const confirmExtend = document.getElementById("confirmExtend");
+    const gotoPay = document.getElementById("gotoPay");
+    const oldContractWrap = document.getElementById("oldContractWrap");
+    const newContractWrap = document.getElementById("newContractWrap");
+    const oldContract = document.getElementById("oldContract");
+    const newContract = document.getElementById("newContract");
+
+    let currentLease = new Date(2025, 11, 31);
+
+    const formatDate = (d) => {
+      const dd = String(d.getDate()).padStart(2, "0");
+      const mm = String(d.getMonth() + 1).padStart(2, "0");
+      const yyyy = d.getFullYear();
+      return `${dd}/${mm}/${yyyy}`;
+    };
+
+    const calcNewDate = (oldDate) => {
+      const nd = new Date(oldDate);
+      nd.setFullYear(nd.getFullYear() + 1);
+      return nd;
+    };
+
+    const renderExtend = () => {
+      if (!registerData) {
+        oldContract.innerHTML = `<p class="text-gray-500 italic">Chưa có thông tin đăng ký phòng, vui lòng đăng ký trước.</p>`;
+        confirmExtend.disabled = true;
+        return;
+      }
+
+      confirmExtend.disabled = false;
+      const oldEnd = currentLease;
+      const newEnd = calcNewDate(oldEnd);
+      const fee = registerData.campus === "Phan Huy Ích" ? 1500000 : 3000000;
+
+      oldContract.innerHTML = `
+        <p><strong>Họ tên:</strong> ${registerData.name}</p>
+        <p><strong>MSSV:</strong> ${registerData.mssv}</p>
+        <p><strong>SĐT:</strong> ${registerData.phone}</p>
+        <p><strong>CCCD:</strong> ${registerData.cccd}</p>
+        <p><strong>Ngày đăng ký:</strong> ${registerData.date}</p>
+        <p><strong>Ngày hết hạn:</strong> ${formatDate(oldEnd)}</p>
+        <p><strong>Cơ sở:</strong> ${registerData.campus}</p>
+        <p><strong>Số tiền:</strong> ${fee.toLocaleString("vi-VN")}đ</p>
+      `;
+
+      newContract.innerHTML = `
+        <p><strong>Họ tên:</strong> ${registerData.name}</p>
+        <p><strong>MSSV:</strong> ${registerData.mssv}</p>
+        <p><strong>SĐT:</strong> ${registerData.phone}</p>
+        <p><strong>CCCD:</strong> ${registerData.cccd}</p>
+        <p><strong>Ngày gia hạn:</strong> ${formatDate(new Date())}</p>
+        <p><strong>Ngày hết hạn mới:</strong> ${formatDate(newEnd)}</p>
+        <p><strong>Cơ sở:</strong> ${registerData.campus}</p>
+        <p><strong>Số tiền:</strong> ${fee.toLocaleString("vi-VN")}đ</p>
+      `;
+
+      if (extendPaid) {
+        exSuccess.classList.remove("hidden");
+        newContractWrap.classList.remove("hidden");
+        oldContractWrap.classList.add("hidden");
+        confirmExtend.classList.add("hidden");
+        gotoPay.classList.add("hidden");
+      } else if (extendNeedPay) {
+        exSuccess.classList.add("hidden");
+        newContractWrap.classList.remove("hidden");
+        oldContractWrap.classList.remove("hidden");
+        confirmExtend.classList.add("hidden");
+        gotoPay.classList.remove("hidden");
+      } else {
+        exSuccess.classList.add("hidden");
+        newContractWrap.classList.remove("hidden");
+        oldContractWrap.classList.remove("hidden");
+        confirmExtend.classList.remove("hidden");
+        gotoPay.classList.add("hidden");
+      }
+    };
+
+    confirmExtend.addEventListener("click", () => {
+      if (!registerData) {
+        alert("⚠️ Chưa có dữ liệu đăng ký phòng.");
+        return;
+      }
+
+      extendNeedPay = true;
+      extendPaid = false;
+      LS.set("extendNeedPay", true);
+      LS.set("extendPaid", false);
+
+      confirmExtend.classList.add("hidden");
+      gotoPay.classList.remove("hidden");
+      alert("⏳ Vui lòng thanh toán để hoàn tất gia hạn.");
+    });
+
+    gotoPay.addEventListener("click", () => {
+      activateTab("payment");
+    });
+
+    const maybeShowExtendSuccess = () => {
+      if (extendPaid) {
+        exSuccess.classList.remove("hidden");
+        newContractWrap.classList.remove("hidden");
+        oldContractWrap.classList.add("hidden");
+        confirmExtend.classList.add("hidden");
+        gotoPay.classList.add("hidden");
+      } else if (extendNeedPay) {
+        exSuccess.classList.add("hidden");
+        newContractWrap.classList.remove("hidden");
+        oldContractWrap.classList.remove("hidden");
+        confirmExtend.classList.add("hidden");
+        gotoPay.classList.remove("hidden");
+      } else {
+        exSuccess.classList.add("hidden");
+        newContractWrap.classList.remove("hidden");
+        oldContractWrap.classList.remove("hidden");
+        confirmExtend.classList.remove("hidden");
+        gotoPay.classList.add("hidden");
+      }
+    };
+
+    // ======== Terminate Contract ========
+    const terminateForm = document.getElementById('terminateForm');
+    const terminatePending = document.getElementById('terminatePending');
+    const terminateSuccess = document.getElementById('terminateSuccess');
+    const currentContractInfo = document.getElementById('currentContractInfo');
+    const terminateDateInput = document.getElementById('terminateDate');
+    const terminateReason = document.getElementById('terminateReason');
+    const terminateReasonDetail = document.getElementById('terminateReasonDetail');
+    const otherReasonWrap = document.getElementById('otherReasonWrap');
+    const terminatePhone = document.getElementById('terminatePhone');
+    const submitTerminate = document.getElementById('submitTerminate');
+    const cancelTerminate = document.getElementById('cancelTerminate');
+    const dateDiffMessage = document.getElementById('dateDiffMessage');
+    const terminatePendingInfo = document.getElementById('terminatePendingInfo');
+
+    // Set min date to 30 days from now
+    const setMinTerminateDate = () => {
+      const today = new Date();
+      const minDate = new Date(today);
+      minDate.setDate(minDate.getDate() + 30);
+      
+      const yyyy = minDate.getFullYear();
+      const mm = String(minDate.getMonth() + 1).padStart(2, '0');
+      const dd = String(minDate.getDate()).padStart(2, '0');
+      
+      terminateDateInput.min = `${yyyy}-${mm}-${dd}`;
+    };
+
+    // Calculate days difference
+    terminateDateInput?.addEventListener('change', () => {
+      const selectedDate = new Date(terminateDateInput.value);
+      const today = new Date();
+      const diffTime = selectedDate - today;
+      const diffDays = Math.ceil(diffTime / (1000 * 60 * 60 * 24));
+
+      if (diffDays < 30) {
+        dateDiffMessage.textContent = `⚠️ Cảnh báo: Bạn chỉ báo trước ${diffDays} ngày. Yêu cầu tối thiểu là 30 ngày.`;
+        dateDiffMessage.className = 'text-xs text-red-500 mt-1 font-semibold';
+      } else if (diffDays === 30) {
+        dateDiffMessage.textContent = `✅ Bạn đã báo đúng 30 ngày trước.`;
+        dateDiffMessage.className = 'text-xs text-green-600 mt-1';
+      } else {
+        dateDiffMessage.textContent = `✅ Bạn đã báo trước ${diffDays} ngày.`;
+        dateDiffMessage.className = 'text-xs text-green-600 mt-1';
+      }
+    });
+
+    // Show/hide other reason detail
+    terminateReason?.addEventListener('change', () => {
+      if (terminateReason.value === 'Lý do khác') {
+        otherReasonWrap.classList.remove('hidden');
+      } else {
+        otherReasonWrap.classList.add('hidden');
+      }
+    });
+
+    const renderTerminate = () => {
+      setMinTerminateDate();
+
+      if (!registerData) {
+        currentContractInfo.innerHTML = `<p class="text-gray-500 italic col-span-2">Chưa có thông tin đăng ký phòng. Vui lòng đăng ký trước khi thanh lý.</p>`;
+        terminateForm.classList.add('hidden');
+        return;
+      }
+
+      // Show contract info
+      const fee = registerData.campus === "Phan Huy Ích" ? 1500000 : 3000000;
+      currentContractInfo.innerHTML = `
+        <p><strong>Họ tên:</strong> ${registerData.name}</p>
+        <p><strong>MSSV:</strong> ${registerData.mssv}</p>
+        <p><strong>CCCD:</strong> ${registerData.cccd}</p>
+        <p><strong>SĐT:</strong> ${registerData.phone}</p>
+        <p><strong>Phòng:</strong> A203</p>
+        <p><strong>Cơ sở:</strong> ${registerData.campus}</p>
+        <p><strong>Ngày đăng ký:</strong> ${registerData.date}</p>
+        <p><strong>Ngày hết hạn:</strong> ${formatDate(currentLease)}</p>
+        <p><strong>Tiền phòng/tháng:</strong> ${fee.toLocaleString("vi-VN")}đ</p>
+        <p><strong>Tình trạng học tập:</strong> ${registerData.status}</p>
+      `;
+
+      // Auto-fill phone
+      terminatePhone.value = registerData.phone;
+
+      // Check if there's pending termination
+      if (terminateData) {
+        terminateForm.classList.add('hidden');
+        terminatePending.classList.remove('hidden');
+        terminateSuccess.classList.remove('hidden');
+
+        terminatePendingInfo.innerHTML = `
+          <p><strong>Ngày dự kiến thanh lý:</strong> ${terminateData.date}</p>
+          <p><strong>Lý do:</strong> ${terminateData.reason}</p>
+          ${terminateData.reasonDetail ? `<p><strong>Chi tiết:</strong> ${terminateData.reasonDetail}</p>` : ''}
+          <p><strong>SĐT liên hệ:</strong> ${terminateData.phone}</p>
+          <p><strong>Ngày gửi đơn:</strong> ${terminateData.submitDate}</p>
+        `;
+      } else {
+        terminateForm.classList.remove('hidden');
+        terminatePending.classList.add('hidden');
+        terminateSuccess.classList.add('hidden');
+      }
+
+      lucide.createIcons();
+    };
+
+    submitTerminate?.addEventListener('click', () => {
+      const date = terminateDateInput.value;
+      const reason = terminateReason.value;
+      const phone = terminatePhone.value.trim();
+      const reasonDetail = terminateReasonDetail.value.trim();
+
+      if (!date) {
+        alert('⚠️ Vui lòng chọn ngày dự kiến thanh lý.');
+        return;
+      }
+
+      if (!reason) {
+        alert('⚠️ Vui lòng chọn lý do thanh lý.');
+        return;
+      }
+
+      if (reason === 'Lý do khác' && !reasonDetail) {
+        alert('⚠️ Vui lòng mô tả chi tiết lý do thanh lý.');
+        return;
+      }
+
+      if (!phone) {
+        alert('⚠️ Vui lòng nhập số điện thoại liên hệ.');
+        return;
+      }
+
+      // Check 30-day notice
+      const selectedDate = new Date(date);
+      const today = new Date();
+      const diffDays = Math.ceil((selectedDate - today) / (1000 * 60 * 60 * 24));
+
+      if (diffDays < 30) {
+        const confirm30Days = window.confirm(
+          `⚠️ Bạn chỉ báo trước ${diffDays} ngày, chưa đủ 30 ngày theo quy định.\n\n` +
+          `Việc thanh lý trước hạn có thể phát sinh phí phạt.\n\n` +
+          `Bạn có chắc chắn muốn tiếp tục?`
+        );
+        if (!confirm30Days) return;
+      }
+
+      // Save termination request
+      terminateData = {
+        date: date.split('-').reverse().join('/'),
+        reason,
+        reasonDetail: reason === 'Lý do khác' ? reasonDetail : '',
+        phone,
+        submitDate: fmtDate(new Date()),
+        daysNotice: diffDays
+      };
+
+      LS.set('terminateData', terminateData);
+      
+      // Add notification
+      notifications.unshift({
+        title: 'Đơn thanh lý đã gửi',
+        message: `Đơn thanh lý hợp đồng của bạn đã được gửi. Ban quản lý sẽ liên hệ trong vòng 48h.`,
+        type: 'info'
+      });
+      LS.set('notifs', notifications);
+
+      renderTerminate();
+      alert('✅ Đơn thanh lý đã được gửi thành công!\n\nBan quản lý sẽ liên hệ với bạn trong vòng 48 giờ.');
+    });
+
+    cancelTerminate?.addEventListener('click', () => {
+      const confirmCancel = window.confirm('Bạn có chắc chắn muốn hủy đơn thanh lý?');
+      if (!confirmCancel) return;
+
+      terminateData = null;
+      LS.del('terminateData');
+      
+      // Add notification
+      notifications.unshift({
+        title: 'Đã hủy đơn thanh lý',
+        message: 'Đơn thanh lý hợp đồng của bạn đã được hủy.',
+        type: 'info'
+      });
+      LS.set('notifs', notifications);
+
+      renderTerminate();
+      alert('✅ Đã hủy đơn thanh lý.');
+    });
+
+    // ======== Gym (nâng cấp) ========
+    const gymService = document.getElementById('gymService');
+    const gymDate = document.getElementById('gymDate');
+    const gymCheck = document.getElementById('gymCheck');
+    const gymSlots = document.getElementById('gymSlots');
+    const slotList = document.getElementById('slotList');
+    const gymList = document.getElementById('gymList');
+
+    const renderGymList = () => {
+      gymList.innerHTML = '';
+      if (!gymRegs.length) {
+        gymList.innerHTML = `<div class="text-gray-500 text-sm">Chưa có đăng ký nào.</div>`;
+        return;
+      }
+      gymRegs.slice().reverse().forEach(item=>{
+        const row = document.createElement('div');
+        row.className = 'flex items-center justify-between p-3 rounded border';
+        row.innerHTML = `
+          <div>
+            <div class="font-semibold text-gray-800">${item.service} • ${item.ca}</div>
+            <div class="text-xs text-gray-500">Ngày: ${item.date}</div>
+          </div>
+          <div class="text-xs text-gray-500">${item.time}</div>
+        `;
+        gymList.appendChild(row);
+      });
+    };
+
+    const genRandomSlots = () => {
+      const caTimes = {
+        1: "07:00 - 09:00",
+        2: "09:00 - 11:00",
+        3: "13:00 - 15:00",
+        4: "15:00 - 17:00",
+        5: "18:00 - 20:00"
+      };
+      const available = [];
+      const num = Math.floor(Math.random() * 3) + 1;
+      const used = new Set();
+      while (available.length < num) {
+        const n = Math.floor(Math.random() * 5) + 1;
+        if (!used.has(n)) {
+          used.add(n);
+          available.push({ ca: `Ca ${n}`, time: caTimes[n] });
+        }
+      }
+      return available;
+    };
+
+    gymCheck?.addEventListener('click', () => {
+      const service = gymService.value;
+      const date = gymDate.value;
+      if (!service) return alert('Vui lòng chọn dịch vụ.');
+      if (!date) return alert('Vui lòng chọn ngày.');
+
+      const slots = genRandomSlots();
+      slotList.innerHTML = '';
+      slots.forEach(s => {
+        const card = document.createElement('div');
+        card.className = 'border rounded-lg p-4 hover:bg-gray-50 transition';
+        card.innerHTML = `
+          <div class="font-semibold text-navy">${s.ca}</div>
+          <div class="text-sm text-gray-600 mb-2">${s.time}</div>
+          <button class="slotBtn w-full btn-main text-white py-2 rounded transition">Đăng ký</button>
+        `;
+        card.querySelector('.slotBtn').addEventListener('click', () => {
+          const reg = {
+            service,
+            ca: `${s.ca} (${s.time})`,
+            date: date.split('-').reverse().join('/'),
+            time: fmtDate(new Date())
+          };
+          gymRegs.push(reg);
+          LS.set('gymRegs', gymRegs);
+          alert(`✅ Đăng ký ${service} - ${s.ca} thành công!`);
+          renderGymList();
+        });
+        slotList.appendChild(card);
+      });
+      gymSlots.classList.remove('hidden');
+    });
+
+    const renderGym = () => { renderGymList(); };
+
+    // ======== Home ========
+  const renderHome = () => {
+  // === Xác định số tiền theo cơ sở đã đăng ký ===
+  let fee = 3000000; // mặc định cơ sở 3
+  if (registerData) {
+    fee = registerData.campus === "Phan Huy Ích" ? 1500000 : 3000000;
+  }
+
+  // === Cập nhật giao diện tiền phòng tháng này ===
+  const roomFeeEl = document.getElementById('roomFee');
+  const payStateEl = document.getElementById('payState');
+
+  roomFeeEl.textContent = fee.toLocaleString('vi-VN') + "đ";
+
+  // === Lấy trạng thái thanh toán của tháng hiện tại ===
+  const currentMonth = new Date().getMonth();
+  const isPaid = invoices[currentMonth]?.paid;
+
+  payStateEl.textContent = isPaid ? "Đã thanh toán" : "Chưa thanh toán";
+};
+
+
+    // ======== Init ========
+    const initialTab = 'home';
+    activateTab(initialTab);
+    renderRegister();
+    maybeShowExtendSuccess();
+    
+  </script>
+</body>
+</html>
